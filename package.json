@@ -1,0 +1,60 @@
+{
+  "name": "postgres-mcp-js",
+  "version": "1.0.0",
+  "description": "PostgreSQL MCP server — dual-DB, credential-safe, extended diagnostics (index misses, lock analysis, bloat)",
+  "type": "module",
+  "bin": {
+    "postgres-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "prepare": "npm run build",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "postgresql",
+    "postgres",
+    "database",
+    "ai",
+    "llm",
+    "claude",
+    "performance",
+    "index-tuning",
+    "health-check"
+  ],
+  "author": "",
+  "license": "MIT",
+  "homepage": "https://github.com/YOUR_USERNAME/postgres-mcp-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR_USERNAME/postgres-mcp-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/postgres-mcp-js/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,48 @@
+# Smithery marketplace configuration
+# https://smithery.ai/docs/config#smitheryyaml
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - databaseUri
+    properties:
+      databaseUri:
+        type: string
+        title: Primary database URI
+        description: "PostgreSQL connection string (e.g. postgresql://user:pass@host:5432/db)"
+      databaseName:
+        type: string
+        title: Database alias
+        description: "Friendly name shown to the AI (never the URI). Default: primary"
+        default: primary
+      replicaUri:
+        type: string
+        title: Second database URI (optional)
+        description: "Optional second database — replica, staging, or any other Postgres instance"
+      replicaName:
+        type: string
+        title: Second database alias
+        description: "Friendly name for the second database. Default: replica"
+        default: replica
+      accessMode:
+        type: string
+        title: Access mode
+        description: '"restricted" = read-only + 30s timeout (recommended for production). "unrestricted" = full read/write.'
+        enum:
+          - restricted
+          - unrestricted
+        default: restricted
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["/app/dist/index.js"],
+      env: {
+        DB_PRIMARY_URL:  config.databaseUri,
+        DB_PRIMARY_NAME: config.databaseName  ?? "primary",
+        DB_REPLICA_URL:  config.replicaUri    ?? "",
+        DB_REPLICA_NAME: config.replicaName   ?? "replica",
+        ACCESS_MODE:     config.accessMode    ?? "restricted",
+      }
+    })
