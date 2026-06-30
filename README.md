@@ -46,7 +46,7 @@ postgres-mcp
 ### Option 3 — local clone
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/postgres-mcp-js.git
+git clone https://github.com/shubham4038/postgres-mcp-js.git
 cd postgres-mcp-js
 npm install && npm run build
 node dist/index.js
@@ -285,7 +285,7 @@ docker compose up
 ## Local development
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/postgres-mcp-js.git
+git clone https://github.com/shubham4038/postgres-mcp-js.git
 cd postgres-mcp-js
 npm install
 

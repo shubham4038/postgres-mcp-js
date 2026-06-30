@@ -1,7 +1,7 @@
 {
   "name": "postgres-mcp-js",
   "version": "1.0.0",
-  "description": "PostgreSQL MCP server — dual-DB, credential-safe, extended diagnostics (index misses, lock analysis, bloat)",
+  "description": "PostgreSQL MCP server — multi-DB, credential-safe, extended diagnostics (index misses, lock analysis, bloat)",
   "type": "module",
   "bin": {
     "postgres-mcp": "./dist/index.js"
@@ -32,15 +32,15 @@
     "index-tuning",
     "health-check"
   ],
-  "author": "",
+  "author": "Shubham <shubhamkumar22g@gmail.com>",
   "license": "MIT",
-  "homepage": "https://github.com/YOUR_USERNAME/postgres-mcp-js#readme",
+  "homepage": "https://github.com/shubham4038/postgres-mcp-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YOUR_USERNAME/postgres-mcp-js.git"
+    "url": "git+https://github.com/shubham4038/postgres-mcp-js.git"
   },
   "bugs": {
-    "url": "https://github.com/YOUR_USERNAME/postgres-mcp-js/issues"
+    "url": "https://github.com/shubham4038/postgres-mcp-js/issues"
   },
   "engines": {
     "node": ">=20.0.0"
