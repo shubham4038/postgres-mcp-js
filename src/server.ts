@@ -10,6 +10,7 @@ import { analyzeWorkloadIndexes, analyzeQueryIndexes } from './tools/index-analy
 import { detectIndexMisses } from './tools/index-miss.js';
 import { analyzeLocks } from './tools/locks.js';
 import { analyzeTableBloat } from './tools/bloat.js';
+import { listSlowQueries } from './tools/slow-queries.js';
 
 type AccessMode = 'restricted' | 'unrestricted';
 
@@ -223,6 +224,21 @@ export function createServer(accessMode: AccessMode): McpServer {
     'Detect table and index bloat from dead tuples. Returns vacuum recommendations.',
     { database: dbParam },
     async ({ database }) => wrap(() => analyzeTableBloat(getPool(database))),
+  );
+
+  // ── list_slow_queries ───────────────────────────────────────────────────────
+  server.tool(
+    'list_slow_queries',
+    'List slow queries across ALL configured databases (primary, secondary, tertiary) in a single call. ' +
+    'Returns both historical slow queries from pg_stat_statements and any queries currently running beyond the threshold.',
+    {
+      threshold_ms: z.number().int().min(1).optional().default(1_000)
+        .describe('Minimum mean execution time in milliseconds to consider a query slow. Default: 1000ms (1 second)'),
+      limit: z.number().int().min(1).max(100).optional().default(20)
+        .describe('Maximum number of slow queries to return per database. Default: 20'),
+    },
+    async ({ threshold_ms, limit }) =>
+      wrap(() => listSlowQueries(threshold_ms ?? 1_000, limit ?? 20)),
   );
 
   return server;

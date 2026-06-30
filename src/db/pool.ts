@@ -15,8 +15,9 @@ const databases = new Map<string, DatabaseEntry>();
 
 export function initializePools(): void {
   const configs = [
-    { urlEnv: 'DB_PRIMARY_URL', nameEnv: 'DB_PRIMARY_NAME', defaultName: 'primary' },
-    { urlEnv: 'DB_REPLICA_URL', nameEnv: 'DB_REPLICA_NAME', defaultName: 'replica' },
+    { urlEnv: 'DB_PRIMARY_URL',   nameEnv: 'DB_PRIMARY_NAME',   defaultName: 'primary'   },
+    { urlEnv: 'DB_SECONDARY_URL', nameEnv: 'DB_SECONDARY_NAME', defaultName: 'secondary' },
+    { urlEnv: 'DB_TERTIARY_URL',  nameEnv: 'DB_TERTIARY_NAME',  defaultName: 'tertiary'  },
   ];
 
   for (const cfg of configs) {
