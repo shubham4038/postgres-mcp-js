@@ -1,10 +1,10 @@
 {
-  "name": "postgres-mcp-js",
+  "name": "anydb-mcp",
   "version": "1.0.0",
-  "description": "PostgreSQL MCP server — multi-DB, credential-safe, extended diagnostics (index misses, lock analysis, bloat)",
+  "description": "MCP server for PostgreSQL, MySQL & MongoDB — multi-DB, credential-safe, index analysis, lock detection, bloat, slow queries",
   "type": "module",
   "bin": {
-    "postgres-mcp": "./dist/index.js"
+    "anydb-mcp": "./dist/index.js"
   },
   "files": [
     "dist/**/*",
@@ -24,23 +24,29 @@
     "model-context-protocol",
     "postgresql",
     "postgres",
+    "mysql",
+    "mongodb",
     "database",
+    "multi-database",
     "ai",
     "llm",
     "claude",
+    "cursor",
     "performance",
     "index-tuning",
-    "health-check"
+    "health-check",
+    "slow-queries",
+    "developer-tools"
   ],
   "author": "Shubham <shubhamkumar22g@gmail.com>",
   "license": "MIT",
-  "homepage": "https://github.com/shubham4038/postgres-mcp-js#readme",
+  "homepage": "https://github.com/shubham4038/anydb-mcp#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shubham4038/postgres-mcp-js.git"
+    "url": "git+https://github.com/shubham4038/anydb-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/shubham4038/postgres-mcp-js/issues"
+    "url": "https://github.com/shubham4038/anydb-mcp/issues"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -48,6 +54,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "dotenv": "^16.4.7",
+    "mongodb": "^6.17.0",
+    "mysql2": "^3.14.1",
     "pg": "^8.13.3",
     "zod": "^3.23.8"
   },

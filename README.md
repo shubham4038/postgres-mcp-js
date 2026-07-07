@@ -1,53 +1,55 @@
-# postgres-mcp-js
+# anydb-mcp
 
-> **The open-source PostgreSQL MCP server for AI assistants.**
-> Give Claude, Cursor, Windsurf, or any MCP-compatible AI safe, structured access to your Postgres database — without ever exposing credentials.
+> **One MCP server. Any database. PostgreSQL, MySQL, and MongoDB — all at once.**
+> Give Claude, Cursor, Windsurf, or any MCP-compatible AI safe, structured access to all your databases without ever exposing credentials.
 
 ---
 
 ## What is this?
 
-**postgres-mcp-js** is a [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that connects AI assistants to PostgreSQL databases. Instead of copy-pasting schema dumps or query results into a chat window, your AI can directly inspect your database, diagnose performance problems, detect missing indexes, analyze locks, and run read-only queries — all through a single, secure interface.
+**anydb-mcp** is a [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that connects AI assistants to your databases. Connect up to **3 databases simultaneously** — mix and match PostgreSQL, MySQL, and MongoDB. The AI can inspect schemas, diagnose performance problems, detect missing indexes, analyze locks, find slow queries across all databases in one call, and run safe read-only queries — all through a single, unified interface.
 
-Works with any AI client that supports MCP: **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **Zed**, and more.
+Works with: **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **Zed**, and any MCP-compatible client.
 
 ---
 
 ## Features
 
-- **Connect up to 3 databases at once** — primary, secondary (replica), tertiary (analytics, staging)
-- **13 built-in tools** — schema inspection, health checks, index analysis, lock detection, bloat analysis, query plans
-- **Credential isolation** — DB passwords never appear in tool calls or AI responses; the AI only sees aliases like `"primary"`
-- **Restricted mode** — read-only transactions enforced at the PostgreSQL level, 30-second timeout
-- **Index miss detection** — finds tables suffering from sequential scans and FK columns without indexes
-- **Lock analysis** — surfaces blocking chains and idle-in-transaction sessions in real time
-- **Table bloat analysis** — dead-tuple bloat, index bloat, VACUUM recommendations
-- **hypopg support** — simulate hypothetical indexes before creating them
-- **pg_stat_statements support** — surface the slowest, most expensive queries in your workload
-- **Zero config for users** — credentials passed via the MCP client `env` block, no `.env` file needed
+- **PostgreSQL + MySQL + MongoDB** — connect any combination, up to 3 at once
+- **Auto-detects DB type** from the URL prefix (`postgresql://`, `mysql://`, `mongodb://`)
+- **Up to 3 databases simultaneously** — primary, secondary, tertiary — switchable per tool call
+- **14 built-in tools** — schema inspection, health checks, index analysis, lock detection, bloat, slow queries
+- **`list_slow_queries` fans out across all DBs** — one call, combined report from every connected database
+- **Credential isolation** — passwords never appear in tool calls or AI responses; AI only sees aliases like `"primary"`
+- **Restricted mode** — read-only transactions enforced at the database level (PostgreSQL/MySQL), 30s timeout
+- **Index miss detection** — sequential scan hotspots, FK columns without indexes, unused index stats
+- **Lock analysis** — blocking chains (PostgreSQL/MySQL), current operations (MongoDB)
+- **Table bloat** — dead-tuple analysis with VACUUM recommendations (PostgreSQL)
+- **hypopg support** — simulate hypothetical indexes before creating them (PostgreSQL)
+- **Zero config** — credentials go in the MCP client `env` block, no `.env` file needed
 
 ---
 
 ## Quick start
 
-### Option 1 — npx (no install)
+### npx (no install needed)
 
 ```bash
-npx postgres-mcp-js
+npx anydb-mcp
 ```
 
-### Option 2 — global install
+### Global install
 
 ```bash
-npm install -g postgres-mcp-js
-postgres-mcp
+npm install -g anydb-mcp
+anydb-mcp
 ```
 
-### Option 3 — local clone
+### Local clone
 
 ```bash
-git clone https://github.com/shubham4038/postgres-mcp-js.git
-cd postgres-mcp-js
+git clone https://github.com/shubham4038/anydb-mcp.git
+cd anydb-mcp
 npm install && npm run build
 node dist/index.js
 ```
@@ -56,7 +58,7 @@ node dist/index.js
 
 ## Connect to your AI
 
-Credentials go in the `env` block of your MCP client config — no `.env` file needed. The server reads them directly from the process environment at startup.
+Credentials go in the `env` block — no `.env` file needed on the user's side.
 
 ### Claude Desktop
 
@@ -65,12 +67,11 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`
 ```json
 {
   "mcpServers": {
-    "postgres": {
+    "anydb": {
       "command": "npx",
-      "args": ["postgres-mcp-js"],
+      "args": ["anydb-mcp"],
       "env": {
         "DB_PRIMARY_URL": "postgresql://user:pass@localhost:5432/mydb",
-        "DB_PRIMARY_NAME": "primary",
         "ACCESS_MODE": "restricted"
       }
     }
@@ -85,9 +86,9 @@ File: `~/.claude/settings.json`
 ```json
 {
   "mcpServers": {
-    "postgres": {
+    "anydb": {
       "command": "npx",
-      "args": ["postgres-mcp-js"],
+      "args": ["anydb-mcp"],
       "env": {
         "DB_PRIMARY_URL": "postgresql://user:pass@localhost:5432/mydb",
         "ACCESS_MODE": "restricted"
@@ -99,14 +100,14 @@ File: `~/.claude/settings.json`
 
 ### Cursor
 
-Go to **Settings → MCP → Add new MCP server**:
+**Settings → MCP → Add new MCP server:**
 
 ```json
 {
   "command": "npx",
-  "args": ["postgres-mcp-js"],
+  "args": ["anydb-mcp"],
   "env": {
-    "DB_PRIMARY_URL": "postgresql://user:pass@localhost:5432/mydb",
+    "DB_PRIMARY_URL": "mysql://user:pass@localhost:3306/mydb",
     "ACCESS_MODE": "restricted"
   }
 }
@@ -119,47 +120,33 @@ File: `~/.codeium/windsurf/mcp_config.json`
 ```json
 {
   "mcpServers": {
-    "postgres": {
+    "anydb": {
       "command": "npx",
-      "args": ["postgres-mcp-js"],
+      "args": ["anydb-mcp"],
       "env": {
-        "DB_PRIMARY_URL": "postgresql://user:pass@localhost:5432/mydb",
-        "ACCESS_MODE": "restricted"
+        "DB_PRIMARY_URL": "mongodb://user:pass@localhost:27017/mydb"
       }
     }
   }
 }
 ```
 
-### Any MCP-compatible client
-
-```json
-{
-  "command": "node",
-  "args": ["/path/to/postgres-mcp-js/dist/index.js"],
-  "env": {
-    "DB_PRIMARY_URL": "postgresql://...",
-    "ACCESS_MODE": "restricted"
-  }
-}
-```
-
 ---
 
-## Multiple databases
+## Connecting multiple databases
 
-Connect up to **3 Postgres databases simultaneously**. Each gets an alias — the AI uses the alias to target the right database, and never sees the actual connection string.
+Mix any combination of PostgreSQL, MySQL, and MongoDB. The AI uses the alias to target the right database — it never sees connection strings.
 
 ```json
 {
   "env": {
-    "DB_PRIMARY_URL":    "postgresql://user:pass@primary:5432/mydb",
-    "DB_PRIMARY_NAME":   "primary",
+    "DB_PRIMARY_URL":    "postgresql://user:pass@pg-host:5432/production",
+    "DB_PRIMARY_NAME":   "production",
 
-    "DB_SECONDARY_URL":  "postgresql://user:pass@replica:5432/mydb",
-    "DB_SECONDARY_NAME": "replica",
+    "DB_SECONDARY_URL":  "mysql://user:pass@mysql-host:3306/legacy",
+    "DB_SECONDARY_NAME": "legacy",
 
-    "DB_TERTIARY_URL":   "postgresql://user:pass@analytics:5432/analytics",
+    "DB_TERTIARY_URL":   "mongodb://user:pass@mongo-host:27017/analytics",
     "DB_TERTIARY_NAME":  "analytics",
 
     "ACCESS_MODE": "restricted"
@@ -167,64 +154,72 @@ Connect up to **3 Postgres databases simultaneously**. Each gets an alias — th
 }
 ```
 
-**Example AI prompts that use multi-DB:**
+**DB type is auto-detected from the URL prefix:**
 
-- *"Compare buffer cache hit ratio between primary and replica"*
-- *"Is the analytics DB missing the same indexes as production?"*
-- *"Show me the top slow queries on staging but not on production"*
+| URL prefix | Database |
+|------------|----------|
+| `postgresql://` or `postgres://` | PostgreSQL |
+| `mysql://` or `mysql2://` | MySQL |
+| `mongodb://` or `mongodb+srv://` | MongoDB |
+
+**Example multi-DB AI prompts:**
+- *"List slow queries across all my databases"*
+- *"Compare index health between production and legacy"*
+- *"Show me what's currently locking on production"*
+- *"Is the analytics MongoDB missing any indexes?"*
 
 ---
 
 ## Tools
 
-Every tool accepts an optional `database` parameter (defaults to `primary`).
+Every tool accepts an optional `database` parameter (defaults to the primary database). Call `list_databases` first to see what's configured.
 
 ### Schema inspection
 
+| Tool | PostgreSQL | MySQL | MongoDB |
+|------|:---:|:---:|:---:|
+| `list_databases` | schemas | schemas | databases |
+| `list_schemas` | ✅ | ✅ | ✅ |
+| `list_objects` | tables/views | tables/views | collections |
+| `get_object_details` | columns + indexes | columns + indexes | indexes + sample doc |
+
+### SQL & query execution
+
 | Tool | Description |
 |------|-------------|
-| `list_databases` | Show configured aliases — credentials never revealed |
-| `list_schemas` | All schemas with system vs user classification |
-| `list_objects` | Tables, views, sequences, extensions in a schema |
-| `get_object_details` | Columns, constraints, and indexes for any object |
-
-### SQL & query plans
-
-| Tool | Description |
-|------|-------------|
-| `execute_sql` | Run SQL. Read-only in restricted mode; full access in unrestricted |
-| `explain_query` | EXPLAIN plan. Simulate hypothetical indexes with hypopg |
-| `get_top_queries` | Heaviest queries from `pg_stat_statements` on one database, sorted by time or resource usage |
-| `list_slow_queries` | Slow queries across **all configured databases at once** — historical from `pg_stat_statements` + currently running. No `database` param needed |
+| `execute_sql` | PostgreSQL/MySQL: SQL string. MongoDB: JSON `{"db":"mydb","collection":"users","filter":{...}}`. Read-only in restricted mode |
+| `explain_query` | EXPLAIN plan. PostgreSQL supports `hypothetical_indexes` via hypopg. MongoDB uses `executionStats` |
+| `get_top_queries` | PostgreSQL: `pg_stat_statements`. MySQL: `performance_schema`. MongoDB: `system.profile` |
+| `list_slow_queries` | **All databases at once** — historical + currently running slow queries, combined report |
 
 ### Index analysis
 
-| Tool | Description |
-|------|-------------|
-| `analyze_workload_indexes` | Recommendations from the full query workload |
-| `analyze_query_indexes` | Recommendations for up to 10 specific queries |
-| `detect_index_misses` | Sequential scan hotspots, FK columns without indexes |
+| Tool | PostgreSQL | MySQL | MongoDB |
+|------|:---:|:---:|:---:|
+| `analyze_workload_indexes` | ✅ full | ✅ via perf_schema | ✅ via $indexStats |
+| `analyze_query_indexes` | ✅ EXPLAIN | ✅ EXPLAIN | ✅ explain() |
+| `detect_index_misses` | ✅ seq scans + FK | ✅ perf_schema | ✅ $indexStats |
 
 ### Health checks
 
-Pass `health_type: "all"` or any subset:
+Pass `health_type: "all"` or any specific check:
 
-| Check | What it catches |
-|-------|----------------|
-| `index` | Unused, invalid, duplicate indexes; FK columns with no index |
-| `connection` | State breakdown, max_connections usage, long-running queries |
-| `vacuum` | Dead tuple bloat, transaction ID wraparound risk |
-| `sequence` | Sequences > 75% exhausted |
-| `replication` | Replica lag, dangling replication slots |
-| `buffer` | Shared buffer cache hit ratio globally and per table |
-| `constraint` | Invalid / not-yet-validated constraints |
+| Check | PostgreSQL | MySQL | MongoDB |
+|-------|:---:|:---:|:---:|
+| `index` | unused/invalid/duplicate | unused via perf_schema | unused via $indexStats |
+| `connection` | state breakdown | processlist | connections from serverStatus |
+| `vacuum` | dead tuples + wraparound | ❌ N/A | ❌ N/A |
+| `sequence` | sequences > 75% used | ❌ N/A | ❌ N/A |
+| `replication` | replica lag + slots | ❌ N/A | ✅ replSetGetStatus |
+| `buffer` | shared buffer hit ratio | InnoDB buffer pool | ❌ N/A |
+| `constraint` | invalid constraints | ❌ N/A | ❌ N/A |
 
 ### Advanced diagnostics
 
-| Tool | Description |
-|------|-------------|
-| `analyze_locks` | Blocking chains, idle-in-transaction sessions, lock waits by table |
-| `analyze_table_bloat` | Dead-tuple bloat, index bloat, TOAST sizes, VACUUM commands |
+| Tool | PostgreSQL | MySQL | MongoDB |
+|------|:---:|:---:|:---:|
+| `analyze_locks` | blocking chains + idle-in-tx | InnoDB trx + data_lock_waits | currentOp |
+| `analyze_table_bloat` | ✅ dead tuples + VACUUM | not applicable | not applicable |
 
 ---
 
@@ -232,30 +227,41 @@ Pass `health_type: "all"` or any subset:
 
 | Protection | How it works |
 |------------|-------------|
-| **Credentials never reach the AI** | DB URLs are read from env at server startup only; never passed through tool args or returned in results |
-| **Alias-only identity** | The AI sees `"primary"` / `"replica"`, never a connection string or hostname |
-| **DB-level read-only enforcement** | In restricted mode, every query runs inside `BEGIN; SET TRANSACTION READ ONLY; ... ROLLBACK` — PostgreSQL itself blocks any writes, not just application logic |
-| **Statement type validation** | First SQL keyword is checked (SELECT / EXPLAIN / SHOW / WITH only) before the query reaches the database |
-| **Query timeout** | `SET LOCAL statement_timeout = 30000` kills runaway queries after 30 seconds |
-| **Non-root Docker image** | Container runs as an unprivileged `mcpuser`, not root |
+| **Credentials never reach the AI** | DB URLs read from env at startup only — never in tool args or results |
+| **Alias-only identity** | AI sees `"production"` / `"legacy"`, never a hostname or password |
+| **DB-level read-only** | PostgreSQL/MySQL: every query runs inside `BEGIN; SET TRANSACTION READ ONLY; ... ROLLBACK` |
+| **Statement validation** | PostgreSQL/MySQL: first SQL keyword checked before query reaches the DB |
+| **Query timeout** | 30-second `statement_timeout` on all queries |
+| **Completely isolated adapters** | PostgreSQL, MySQL, MongoDB code never imports from each other — enforced by TypeScript |
 
 ---
 
-## Optional Postgres extensions
+## Optional extensions
 
-These unlock additional features but are not required to run the server:
+### PostgreSQL
 
 ```sql
--- Enables get_top_queries and analyze_workload_indexes
-CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
-
--- Enables hypothetical index simulation in explain_query
-CREATE EXTENSION IF NOT EXISTS hypopg;
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;  -- enables get_top_queries
+CREATE EXTENSION IF NOT EXISTS hypopg;               -- enables hypothetical index simulation
 ```
 
-For `pg_stat_statements` you also need this line in `postgresql.conf`:
+Add to `postgresql.conf`:
 ```
 shared_preload_libraries = 'pg_stat_statements'
+```
+
+### MySQL
+
+`performance_schema` should be enabled by default in MySQL 5.6+. Verify:
+```sql
+SHOW VARIABLES LIKE 'performance_schema';
+```
+
+### MongoDB
+
+Enable the profiler for slow query tracking:
+```javascript
+db.setProfilingLevel(1, { slowms: 100 })
 ```
 
 ---
@@ -263,21 +269,13 @@ shared_preload_libraries = 'pg_stat_statements'
 ## Docker
 
 ```bash
-# Build
-docker build -t postgres-mcp-js .
+docker build -t anydb-mcp .
 
-# Run
 docker run --rm -i \
   -e DB_PRIMARY_URL="postgresql://user:pass@host:5432/mydb" \
+  -e DB_SECONDARY_URL="mysql://user:pass@host:3306/mydb" \
   -e ACCESS_MODE=restricted \
-  postgres-mcp-js
-```
-
-With docker-compose (includes a bundled Postgres instance for testing):
-
-```bash
-cp .env.example .env   # add your DB credentials
-docker compose up
+  anydb-mcp
 ```
 
 ---
@@ -285,56 +283,42 @@ docker compose up
 ## Local development
 
 ```bash
-git clone https://github.com/shubham4038/postgres-mcp-js.git
-cd postgres-mcp-js
+git clone https://github.com/shubham4038/anydb-mcp.git
+cd anydb-mcp
 npm install
-
-# Run without a build step (auto-recompiles on save)
-npm run dev
-
-# Type check
-npm run typecheck
-
-# Production build
-npm run build
+npm run dev        # runs with tsx, no build step needed
+npm run typecheck  # type check only
+npm run build      # production build
 ```
 
 ---
 
-## Extending with new tools
+## Architecture
 
-All tools live in `src/tools/`. To add a new one:
+Each database adapter is **100% self-contained**. PostgreSQL code never imports MySQL code, MySQL never imports MongoDB code. They only share a common TypeScript interface.
 
-1. Create `src/tools/my-tool.ts` — export an `async function` that takes `pool: Pool` and returns a JSON string
-2. Import and register it in `src/server.ts` with `server.tool(name, description, schema, handler)`
+```
+src/
+  adapters/
+    types.ts              ← shared interface only (no logic)
+    postgres/             ← all PostgreSQL code, isolated
+    mysql/                ← all MySQL code, isolated
+    mongodb/              ← all MongoDB code, isolated
+  db/
+    registry.ts           ← only place that knows all 3 adapters exist
+  server.ts               ← MCP tools, calls adapter.method() without knowing which DB
+```
 
 ---
 
-## Comparison
+## GitHub topics
 
-| | **postgres-mcp-js** | crystaldba/postgres-mcp |
-|-|:-:|:-:|
-| Language | TypeScript / Node.js | Python |
-| Max simultaneous databases | **3** | 1 |
-| Credentials exposed to AI | **Never** | Never |
-| Index miss detection | ✅ | ❌ |
-| Lock / blocking analysis | ✅ | ❌ |
-| Table & index bloat | ✅ | ❌ |
-| npx / npm install | ✅ | ❌ |
-| Docker | ✅ | ✅ |
-| hypopg simulation | ✅ | ✅ |
-| pg_stat_statements | ✅ | ✅ |
+Add these in **Settings → Topics** for discoverability:
+
+`mcp` `model-context-protocol` `postgresql` `mysql` `mongodb` `database` `multi-database` `ai` `claude` `cursor` `llm` `developer-tools` `typescript` `nodejs`
 
 ---
 
 ## License
 
 MIT — free to use, modify, and distribute.
-
----
-
-## GitHub topics to add
-
-After pushing to GitHub, add these topics in **Settings → Topics** to improve discoverability:
-
-`mcp` `model-context-protocol` `postgresql` `postgres` `database` `ai` `claude` `cursor` `llm` `developer-tools` `typescript` `nodejs`
